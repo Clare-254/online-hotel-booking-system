@@ -1,0 +1,161 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Hotel Admin Dashboard - HotelHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="fw-bold">Hotel Admin Dashboard</h1>
+                <div>
+                    <a href="{% url 'manage_hotels' %}" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-hotel me-2"></i>Manage Hotels
+                    </a>
+                    <a href="{% url 'add_hotel' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add Hotel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-hotel fa-2x text-primary mb-2"></i>
+                    <h3 class="fw-bold">{{ hotels.count }}</h3>
+                    <p class="text-muted mb-0">Total Hotels</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-calendar-check fa-2x text-success mb-2"></i>
+                    <h3 class="fw-bold">{{ recent_bookings.count }}</h3>
+                    <p class="text-muted mb-0">Recent Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-door-open fa-2x text-warning mb-2"></i>
+                    <h3 class="fw-bold">0</h3>
+                    <p class="text-muted mb-0">Available Rooms</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-dollar-sign fa-2x text-info mb-2"></i>
+                    <h3 class="fw-bold">KES 0</h3>
+                    <p class="text-muted mb-0">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Recent Bookings</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Guest</th>
+                                    <th>Hotel</th>
+                                    <th>Room</th>
+                                    <th>Check-in</th>
+                                    <th>Check-out</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td><strong>{{ booking.booking_id }}</strong></td>
+                                    <td>{{ booking.user.get_full_name|default:booking.user.email }}</td>
+                                    <td>{{ booking.room.hotel.display_name }}</td>
+                                    <td>{{ booking.room.room_number }}</td>
+                                    <td>{{ booking.check_in }}</td>
+                                    <td>{{ booking.check_out }}</td>
+                                    <td>
+                                        {% if booking.status == 'confirmed' %}
+                                            <span class="badge bg-success">Confirmed</span>
+                                        {% elif booking.status == 'pending' %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% elif booking.status == 'cancelled' %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        {% elif booking.status == 'completed' %}
+                                            <span class="badge bg-info">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ booking.status|title }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>KES {{ booking.total_amount }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Recent Bookings</h5>
+                        <p class="text-muted">Bookings will appear here once guests start making reservations.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="{% url 'add_hotel' %}" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="fas fa-plus me-2"></i>Add New Hotel
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'manage_hotels' %}" class="btn btn-outline-success w-100 mb-2">
+                                <i class="fas fa-hotel me-2"></i>Manage Hotels
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'my_bookings' %}" class="btn btn-outline-info w-100 mb-2">
+                                <i class="fas fa-list me-2"></i>View All Bookings
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'profile' %}" class="btn btn-outline-secondary w-100 mb-2">
+                                <i class="fas fa-user me-2"></i>Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,473 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Payment - HotelHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Progress Indicator -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-center">
+                <div class="progress-indicator">
+                    <div class="step completed">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Select Room</div>
+                    </div>
+                    <div class="step completed">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Booking Details</div>
+                    </div>
+                    <div class="step completed">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Confirm & Pay</div>
+                    </div>
+                    <div class="step active">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Confirmation</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>Almost Done - Complete Your Payment
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Booking Summary -->
+                    <div class="alert alert-info mb-4">
+                        <h6 class="alert-heading">Booking Summary</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Booking ID:</strong> {{ booking.booking_id }}</p>
+                                <p class="mb-1"><strong>Hotel:</strong> {{ booking.room.hotel.display_name }}</p>
+                                <p class="mb-1"><strong>Room:</strong> {{ booking.room.room_number }} ({{ booking.room.room_type }})</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Check-in:</strong> {{ booking.check_in }}</p>
+                                <p class="mb-1"><strong>Check-out:</strong> {{ booking.check_out }}</p>
+                                <p class="mb-1"><strong>Duration:</strong> {{ booking.num_nights }} night{{ booking.num_nights|pluralize }}</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="text-center">
+                            <h4 class="text-primary">Total Amount: KES {{ booking.total_amount }}</h4>
+                        </div>
+                    </div>
+
+                    <form method="POST" id="paymentForm">
+                        {% csrf_token %}
+                        
+                        <!-- Payment Method Selection -->
+                        <div class="mb-4">
+                            <h6 class="mb-3">Select Payment Method</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card payment-method-card" onclick="selectPaymentMethod('mpesa')">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-mobile-alt fa-2x text-success mb-2"></i>
+                                            <h6>M-Pesa</h6>
+                                            <p class="text-muted small">Pay via M-Pesa mobile money</p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" value="mpesa" id="mpesa" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card payment-method-card" onclick="selectPaymentMethod('credit_card')">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-credit-card fa-2x text-primary mb-2"></i>
+                                            <h6>Credit/Debit Card</h6>
+                                            <p class="text-muted small">Pay with Visa, Mastercard, etc.</p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" value="credit_card" id="credit_card" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- M-Pesa Payment Fields -->
+                        <div id="mpesa-fields" class="payment-fields" style="display: none;">
+                            <div class="card border-secondary">
+                                <div class="card-body">
+                                    <h6 class="card-title">M-Pesa Details</h6>
+                                    <div class="mb-3">
+                                        <label for="mpesa_phone" class="form-label">M-Pesa Phone Number</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">+254</span>
+                                            <input type="tel" class="form-control" id="mpesa_phone" name="mpesa_phone" 
+                                                   placeholder="712 345678" pattern="[0-9]{9}" maxlength="9" required>
+                                        </div>
+                                        <div class="form-text">Enter your M-Pesa registered phone number</div>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>How to pay with M-Pesa:</strong><br>
+                                        1. Go to M-Pesa menu on your phone<br>
+                                        2. Select "Pay Bill"<br>
+                                        3. Enter business number: <strong>123456</strong><br>
+                                        4. Enter account number: <strong>{{ booking.booking_id }}</strong><br>
+                                        5. Enter amount: <strong>KES {{ booking.total_amount }}</strong><br>
+                                        6. Enter your M-Pesa PIN and confirm
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Payment Fields -->
+                        <div id="card-fields" class="payment-fields" style="display: none;">
+                            <div class="card border-secondary">
+                                <div class="card-body">
+                                    <h6 class="card-title">Card Details</h6>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="mb-3">
+                                                <label for="card_holder_name" class="form-label">Cardholder Name</label>
+                                                <input type="text" class="form-control" id="card_holder_name" name="card_holder_name" 
+                                                       placeholder="John Doe" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="mb-3">
+                                                <label for="card_number" class="form-label">Card Number</label>
+                                                <input type="text" class="form-control" id="card_number" name="card_number" 
+                                                       placeholder="1234 5678 9012 3456" maxlength="19" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="card_expiry" class="form-label">Expiry Date</label>
+                                                <input type="text" class="form-control" id="card_expiry" name="card_expiry" 
+                                                       placeholder="MM/YY" maxlength="5" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="card_cvv" class="form-label">CVV</label>
+                                                <input type="text" class="form-control" id="card_cvv" name="card_cvv" 
+                                                       placeholder="123" maxlength="4" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-shield-alt me-2"></i>
+                                        Your card information is encrypted and secure. We never store your card details.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-lock me-2"></i>
+                                Complete Payment - KES {{ booking.total_amount }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.progress-indicator {
+    display: flex;
+    justify-content: space-between;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.step {
+    text-align: center;
+    flex: 1;
+    position: relative;
+}
+
+.step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    right: -50%;
+    width: 100%;
+    height: 2px;
+    background-color: #e9ecef;
+    z-index: 1;
+}
+
+.step.completed:not(:last-child)::after {
+    background-color: #28a745;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #e9ecef;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    font-weight: bold;
+    z-index: 2;
+    position: relative;
+}
+
+.step.completed .step-circle {
+    background-color: #28a745;
+    color: white;
+}
+
+.step.active .step-circle {
+    background-color: #007bff;
+    color: white;
+    box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.3);
+}
+
+.step-label {
+    font-size: 12px;
+    color: #6c757d;
+    margin-top: 4px;
+}
+
+.step.completed .step-label {
+    color: #28a745;
+    font-weight: 500;
+}
+
+.step.active .step-label {
+    color: #007bff;
+    font-weight: 600;
+}
+
+.payment-method-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.payment-method-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.payment-method-card.selected {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+.payment-fields {
+    margin-top: 20px;
+}
+
+input[type="radio"]:checked + .payment-method-card {
+    border-color: #007bff;
+    background-color: #e3f2fd;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1050;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-dialog {
+    position: relative;
+    width: auto;
+    max-width: 500px;
+    margin: 50px auto;
+}
+
+.modal-content {
+    position: relative;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    padding: 15px 20px;
+    border-radius: 10px 10px 0 0;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 15px 20px;
+    border-radius: 0 0 10px 10px;
+}
+
+.position-fixed {
+    position: fixed;
+    z-index: 9999;
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    margin-left: 10px;
+    cursor: pointer;
+}
+</style>
+
+<script>
+function selectPaymentMethod(method) {
+    // Hide all payment fields
+    document.getElementById('mpesa-fields').style.display = 'none';
+    document.getElementById('card-fields').style.display = 'none';
+    
+    // Remove selected class from all cards
+    document.querySelectorAll('.payment-method-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Show selected payment fields and select radio button
+    if (method === 'mpesa') {
+        document.getElementById('mpesa-fields').style.display = 'block';
+        document.getElementById('mpesa').checked = true;
+        event.currentTarget.closest('.payment-method-card').classList.add('selected');
+    } else if (method === 'credit_card') {
+        document.getElementById('card-fields').style.display = 'block';
+        document.getElementById('credit_card').checked = true;
+        event.currentTarget.closest('.payment-method-card').classList.add('selected');
+    }
+}
+
+// Validate M-Pesa number and show prompt
+function validateMpesaNumber() {
+    const phoneInput = document.getElementById('mpesa_phone');
+    const phoneNumber = phoneInput.value.replace(/\s/g, '');
+    
+    // Check if it's a valid Kenyan number (7-9 digits, starts with 7, 1, or 0)
+    if (phoneNumber.length === 9 && /^[701]/.test(phoneNumber)) {
+        // Valid number - show prompt
+        showMpesaPrompt(phoneNumber);
+    }
+}
+
+function showMpesaPrompt(phoneNumber) {
+    const customerName = "{{ booking.user.get_full_name|default:booking.user.email }}";
+    const amount = "{{ booking.total_amount }}";
+    const bookingId = "{{ booking.booking_id }}";
+    
+    // Create prompt modal
+    const modal = document.createElement('div');
+    modal.className = 'modal fade';
+    modal.innerHTML = `
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-check-circle me-2"></i>
+                        M-Pesa Payment Ready
+                    </h5>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-mobile-alt fa-3x text-success mb-3"></i>
+                    </div>
+                    <h6>Confirm Your M-Pesa Payment</h6>
+                    <div class="alert alert-info">
+                        <strong>Payment Details:</strong><br>
+                        Customer: <strong>${customerName}</strong><br>
+                        Phone: <strong>+254 ${phoneNumber}</strong><br>
+                        Amount: <strong>KES ${amount}</strong><br>
+                        Booking ID: <strong>${bookingId}</strong>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Next Steps:</strong><br>
+                        1. Check your phone for M-Pesa prompt<br>
+                        2. Enter your M-Pesa PIN to complete payment<br>
+                        3. Click "I've Paid" below once completed
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeMpesaPrompt()">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="confirmMpesaPayment()">
+                        <i class="fas fa-check me-2"></i>I've Paid
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Show modal
+    setTimeout(() => {
+        modal.style.display = 'block';
+        modal.classList.add('show');
+    }, 500);
+}
+
+function closeMpesaPrompt() {
+    const modal = document.querySelector('.modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function confirmMpesaPayment() {
+    closeMpesaPrompt();
+    // Show success message
+    const successAlert = document.createElement('div');
+    successAlert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    successAlert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    successAlert.innerHTML = `
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>Payment Initiated!</strong> Please complete payment on your phone and click "Submit Payment" below.
+        <button type="button" class="btn-close" onclick="this.parentElement.remove()">×</button>
+    `;
+    document.body.appendChild(successAlert);
+    
+    // Auto-remove after 10 seconds
+    setTimeout(() => {
+        if (successAlert.parentElement) {
+            successAlert.remove();
+        }
+    }, 10000);
+}
+
+// Auto-format card number
+document.getElementById('card_number')?.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\s/g, '');
+    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+    e.target.value = formattedValue;
+});
+
+// Auto-format expiry date
+document.getElementById('card_expiry')?.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 2) {
+        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+    }
+    e.target.value = value;
+});
+
+// Add M-Pesa validation listener
+document.getElementById('mpesa_phone')?.addEventListener('input', validateMpesaNumber);
+</script>
+{% endblock %}

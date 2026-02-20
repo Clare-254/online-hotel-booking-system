@@ -1,0 +1,221 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Edit Room - {{ room.room_number }} - {{ hotel.display_name }} - HotelHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold">
+                            <i class="fas fa-edit me-2"></i>Edit Room
+                        </h2>
+                        <p class="text-muted">Update details for Room {{ room.room_number }} in {{ hotel.display_name }}</p>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.room_number.id_for_label }}" class="form-label">Room Number *</label>
+                                {{ form.room_number }}
+                                {% if form.room_number.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.room_number.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.room_type.id_for_label }}" class="form-label">Room Type *</label>
+                                {{ form.room_type }}
+                                {% if form.room_type.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.room_type.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.price_per_night.id_for_label }}" class="form-label">Price per Night *</label>
+                                {{ form.price_per_night }}
+                                {% if form.price_per_night.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.price_per_night.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.capacity.id_for_label }}" class="form-label">Capacity *</label>
+                                {{ form.capacity }}
+                                {% if form.capacity.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.capacity.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.size_sqm.id_for_label }}" class="form-label">Size (m²) *</label>
+                                {{ form.size_sqm }}
+                                {% if form.size_sqm.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.size_sqm.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.bed_type.id_for_label }}" class="form-label">Bed Type *</label>
+                            {{ form.bed_type }}
+                            {% if form.bed_type.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.bed_type.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.amenities.id_for_label }}" class="form-label">Amenities</label>
+                            {{ form.amenities }}
+                            {% if form.amenities.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.amenities.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Enter amenities separated by commas (e.g., WiFi, TV, Mini Bar, Safe)</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.images.id_for_label }}" class="form-label">Room Images</label>
+                            {{ form.images }}
+                            {% if form.images.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.images.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Enter image URLs separated by commas (one per line)</div>
+                            {% if room.images %}
+                                <div class="mt-2">
+                                    <small class="text-muted">Current images:</small>
+                                    <div class="row mt-2">
+                                        {% for image_url in room.images %}
+                                            <div class="col-md-3 mb-2">
+                                                <img src="{{ image_url }}" alt="Room image" class="img-thumbnail" style="width: 100%; height: 100px; object-fit: cover;">
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.is_available }}
+                                <label class="form-check-label" for="{{ form.is_available.id_for_label }}">
+                                    Available for booking
+                                </label>
+                                {% if form.is_available.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.is_available.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'manage_rooms' hotel.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Rooms
+                            </a>
+                            <div>
+                                <a href="{% url 'hotel_detail' hotel.id %}" class="btn btn-outline-primary me-2">
+                                    <i class="fas fa-hotel me-2"></i>View Hotel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Update Room
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--dark-text);
+    margin-bottom: 8px;
+}
+
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-secondary {
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-weight: 500;
+}
+
+.img-thumbnail {
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+}
+</style>
+{% endblock %}

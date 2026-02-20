@@ -1,0 +1,197 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Home - HotelHub{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">Find Your Perfect Stay</h1>
+        <p class="hero-subtitle">Discover amazing hotels across Kenya at unbeatable prices</p>
+    </div>
+</section>
+
+<!-- Search Form -->
+<section class="search-form">
+    <div class="container">
+        <form method="GET" action="{% url 'hotel_list' %}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Destination</label>
+                    <input type="text" class="form-control" name="location" placeholder="Where to?">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Check-in</label>
+                    <input type="date" class="form-control" name="check_in">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Check-out</label>
+                    <input type="date" class="form-control" name="check_out">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Guests</label>
+                    <input type="number" class="form-control" name="guests" min="1" max="10" value="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Search Hotels
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Featured Hotels -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Featured Hotels</h2>
+            <p class="lead text-muted">Handpicked selection of our best properties</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for hotel in featured_hotels %}
+            <div class="col-md-6 col-lg-4">
+                <div class="hotel-card">
+                    {% if hotel.main_image %}
+                        <img src="{{ hotel.main_image.url }}" alt="{{ hotel.display_name }}" class="card-img-top">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="{{ hotel.display_name }}" class="card-img-top">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="hotel-title">{{ hotel.display_name }}</h5>
+                        <p class="hotel-location">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ hotel.location }}, {{ hotel.city }}
+                        </p>
+                        <div class="rating mb-2">
+                            {% if hotel.star_rating == 1 %}<i class="fas fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 2 %}<i class="fas fa-star"></i><i class="fas fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 3 %}<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 4 %}<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 5 %}<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 1 %}<i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 2 %}<i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 3 %}<i class="far fa-star"></i><i class="far fa-star"></i>{% endif %}
+                            {% if hotel.star_rating == 4 %}<i class="far fa-star"></i>{% endif %}
+                            <span class="text-muted ms-2">({{ hotel.total_reviews }} reviews)</span>
+                        </div>
+                        <p class="card-text">{{ hotel.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="hotel-price">KES {{ hotel.rooms.first.price_per_night }}</span>
+                                <span class="text-muted">/night</span>
+                            </div>
+                            <a href="{% url 'hotel_detail' hotel.id %}" class="btn btn-outline-primary btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="lead text-muted">No hotels available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'hotel_list' %}" class="btn btn-primary btn-lg">
+                View All Hotels <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Why Choose HotelHub?</h2>
+            <p class="lead text-muted">Experience the difference with our premium services</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                </div>
+                <h4>Secure Booking</h4>
+                <p class="text-muted">Your payment and personal information are always secure with us.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-dollar-sign fa-3x text-success"></i>
+                </div>
+                <h4>Best Price Guarantee</h4>
+                <p class="text-muted">Find a lower price? We'll match it and give you 10% off.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-headset fa-3x text-warning"></i>
+                </div>
+                <h4>24/7 Support</h4>
+                <p class="text-muted">Our customer service team is always here to help you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Destinations -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Popular Destinations</h2>
+            <p class="lead text-muted">Explore our most sought-after locations</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="destination-card text-center">
+                    <div class="destination-img mb-3">
+                        <img src="https://images.unsplash.com/photo-1530521954074-e64f6810b32d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Nairobi" class="img-fluid rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                    </div>
+                    <h5>Nairobi</h5>
+                    <p class="text-muted">25 Hotels</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="destination-card text-center">
+                    <div class="destination-img mb-3">
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Mombasa" class="img-fluid rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                    </div>
+                    <h5>Mombasa</h5>
+                    <p class="text-muted">18 Hotels</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="destination-card text-center">
+                    <div class="destination-img mb-3">
+                        <img src="https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Nakuru" class="img-fluid rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                    </div>
+                    <h5>Nakuru</h5>
+                    <p class="text-muted">12 Hotels</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="destination-card text-center">
+                    <div class="destination-img mb-3">
+                        <img src="https://images.unsplash.com/photo-1579532582988-f6b3e5d8a5c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Kisumu" class="img-fluid rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                    </div>
+                    <h5>Kisumu</h5>
+                    <p class="text-muted">8 Hotels</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
